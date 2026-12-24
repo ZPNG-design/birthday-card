@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Joyeux Anniversaire · 立体生日贺卡</title>
+  <meta name="description" content="高质感写实 3D 立体生日贺卡：400g 手工棉纸烫金、物理机械展开蛋糕与实体朋友相框、吹灭蜡烛许愿、亲笔信与心意礼券。" />
+  <link rel="stylesheet" href="./styles/main.css" />
+</head>
+<body>
+  <!-- ======================================================================
+       CONTENT LAYER: Full-bleed photorealistic 3D studio stage
+       ====================================================================== -->
+  <main class="content-layer" aria-label="立体生日贺卡主舞台">
+    <canvas id="card-3d-canvas"></canvas>
+
+    <!-- Quiet Editorial Floating Title (no heavy backdrop box) -->
+    <div class="stage-caption" aria-live="polite">
+      <div id="caption-eyebrow" class="caption-eyebrow">CHAPTER 22</div>
+      <h1 id="caption-title" class="caption-title">致 亲爱的你</h1>
+      <p id="caption-hint" class="caption-hint">轻触火漆展开卡片，或拖动欣赏纸张质感</p>
+    </div>
+  </main>
+
+  <!-- ======================================================================
+       CONTROL LAYER: Liquid Glass reserved strictly for floating controls & nav
+       ====================================================================== -->
+  <header class="control-top-bar" aria-label="顶部工具栏">
+    <div class="top-left-slot">
+      <button id="btn-music" class="lg-icon-pill hide-on-clean" type="button" aria-label="播放或暂停生日八音盒" aria-pressed="false">
+        <span data-sf="speaker" data-sf-size="16"></span>
+        <span id="music-label" class="pill-label">八音盒</span>
+      </button>
+    </div>
+
+    <div class="top-right-slot">
+      <div class="lg-toolbar-group" role="group" aria-label="显示与视图控制">
+        <button id="btn-appearance" class="lg-icon-btn hide-on-clean" type="button" title="切换深浅色模式" aria-label="切换深浅色模式">
+          <span id="appearance-icon" data-sf="moon" data-sf-size="16"></span>
+        </button>
+        <button id="btn-display-menu" class="lg-icon-btn hide-on-clean" type="button" title="显示与辅助功能" aria-label="显示与辅助功能" aria-expanded="false" aria-controls="display-popover">
+          <span data-sf="contrast" data-sf-size="16"></span>
+        </button>
+        <button id="btn-clean-view" class="lg-icon-btn" type="button" title="纯净观赏模式" aria-label="纯净观赏模式" aria-pressed="false">
+          <span id="clean-view-icon" data-sf="eye" data-sf-size="16"></span>
+        </button>
+      </div>
+
+      <!-- Quietly tucked, compact seller customization trigger (hidden on ?view=1 delivery links) -->
+      <button
+        id="btn-open-studio"
+        class="lg-icon-btn subtle-trigger seller-only hide-on-clean"
+        type="button"
+        title="定制卡片与分享 (Ctrl+,)"
+        aria-label="定制卡片与分享"
+        aria-expanded="false"
+        aria-controls="studio-popover"
+      >
+        <span data-sf="sliders" data-sf-size="15"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Bottom Floating Liquid Glass Navigation & Contextual Actions -->
+  <div class="control-bottom-dock hide-on-clean" aria-label="卡片交互控制栏">
+    <!-- Contextual Liquid Glass Action Pills -->
+    <div class="action-strip">
+      <button id="btn-unseal-open" class="lg-primary-pill" type="button">
+        <span data-sf="seal" data-sf-size="17"></span>
+        <span>启封并展开卡片</span>
+      </button>
+
+      <button id="btn-blow-hold" class="lg-primary-pill" type="button" hidden>
+        <span data-sf="wind" data-sf-size="17"></span>
+        <span>长按吹灭蜡烛</span>
+      </button>
+
+      <button id="btn-mic-blow" class="lg-action-pill" type="button" hidden>
+        <span data-sf="mic" data-sf-size="16"></span>
+        <span id="mic-label">吹气</span>
+      </button>
+
+      <button id="btn-macro-view" class="lg-action-pill" type="button" hidden>
+        <span data-sf="flame" data-sf-size="16"></span>
+        <span>烛火微距</span>
+      </button>
+
+      <button id="btn-relight" class="lg-action-pill" type="button" hidden>
+        <span data-sf="flame" data-sf-size="16"></span>
+        <span>重新点亮</span>
+      </button>
+
+      <button id="btn-confetti" class="lg-action-pill" type="button" hidden>
+        <span data-sf="sparkles" data-sf-size="16"></span>
+        <span>撒落金箔</span>
+      </button>
+    </div>
+
+    <!-- Main Liquid Glass Control Capsule (Fold Slider + 5 HIG Tabs) -->
+    <div class="lg-dock-capsule">
+      <div class="fold-scrubber-row">
+        <label for="fold-slider" class="scrubber-label">卡片开合</label>
+        <input id="fold-slider" class="native-slider" type="range" min="0" max="100" value="0" aria-label="控制立体卡片开合角度" />
+        <span id="fold-pct" class="scrubber-value">0%</span>
+      </div>
+
+      <nav class="tab-bar" aria-label="卡片功能导航">
+        <button class="tab-item active" data-act="stage" type="button" aria-current="page">
+          <span data-sf="cube" data-sf-size="18"></span>
+          <span>立体</span>
+        </button>
+        <button class="tab-item" data-act="letter" type="button">
+          <span data-sf="envelope" data-sf-size="18"></span>
+          <span>亲笔信</span>
+        </button>
+        <button class="tab-item" data-act="gifts" type="button">
+          <span data-sf="gift" data-sf-size="18"></span>
+          <span>心意礼</span>
+        </button>
+        <button class="tab-item" data-act="keepsake" type="button">
+          <span data-sf="share" data-sf-size="18"></span>
+          <span>留念</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       AUXILIARY LAYER: Native System Material Popovers & Reading Sheets
+       (Clean solid/material surfaces — never stacked glass-on-glass)
+       ====================================================================== -->
+
+  <!-- Display & Accessibility Popover (Light/Dark, Reduced Transparency, Increased Contrast) -->
+  <section id="display-popover" class="aux-popover display-popover" role="dialog" aria-label="显示与辅助功能设置" hidden>
+    <div class="popover-head">
+      <h2>显示与辅助功能</h2>
+      <button id="btn-close-display" class="sheet-close-btn" type="button" aria-label="关闭">
+        <span data-sf="xmark" data-sf-size="15"></span>
+      </button>
+    </div>
+
+    <div class="popover-body">
+      <div class="setting-block">
+        <div class="setting-caption">外观模式</div>
+        <div class="lg-segmented" role="radiogroup" aria-label="选择外观模式">
+          <button class="lg-seg-option" data-appearance-opt="system" type="button">自动</button>
+          <button class="lg-seg-option" data-appearance-opt="light" type="button">浅色</button>
+          <button class="lg-seg-option" data-appearance-opt="dark" type="button">深色</button>
+        </div>
+      </div>
+
+      <div class="grouped-list">
+        <label class="grouped-toggle-row">
+          <div>
+            <div class="row-title">降低透明度</div>
+            <div class="row-sub">以实色材质替代半透明毛玻璃，提升可读性</div>
+          </div>
+          <input id="toggle-reduced-transparency" class="ios-switch" type="checkbox" role="switch" />
+        </label>
+
+        <label class="grouped-toggle-row">
+          <div>
+            <div class="row-title">增强对比度</div>
+            <div class="row-sub">强化文字层级与控件边缘区分度</div>
+          </div>
+          <input id="toggle-high-contrast" class="ios-switch" type="checkbox" role="switch" />
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <!-- Compact Tucked-Away Customization Inspector Popover (Hidden on ?view=1 delivery links) -->
+  <aside id="studio-popover" class="aux-popover studio-popover seller-only" role="dialog" aria-label="卡片定制与分享" hidden>
+    <div class="popover-head">
+      <div>
+        <h2>定制卡片</h2>
+        <p class="popover-sub">实时同步至 3D 烫印与立体场景</p>
+      </div>
+      <button id="btn-close-studio" class="sheet-close-btn" type="button" aria-label="关闭定制面板">
+        <span data-sf="xmark" data-sf-size="15"></span>
+      </button>
+    </div>
+
+    <div class="popover-body studio-scroll">
+      <!-- Section 1: Archival Paper Material -->
+      <details class="inspector-section" open>
+        <summary>
+          <span>纸张材质</span>
+          <span class="chev" data-sf="chevronDown" data-sf-size="14"></span>
+        </summary>
+        <div id="theme-options-grid" class="lg-option-grid" role="radiogroup" aria-label="纸张材质选择"></div>
+      </details>
+
+      <!-- Section 2: Cover & Inscription -->
+      <details class="inspector-section" open>
+        <summary>
+          <span>封面与落款</span>
+          <span class="chev" data-sf="chevronDown" data-sf-size="14"></span>
+        </summary>
+        <div class="inspector-content">
+          <div id="headline-presets-row" class="lg-chip-row"></div>
+          <div class="grouped-list compact-fields">
+            <label class="inline-field">
+              <span>收件人</span>
+              <input id="st-to" type="text" placeholder="亲爱的你" maxlength="12" />
+            </label>
+            <label class="inline-field">
+              <span>送卡人</span>
+              <input id="st-from" type="text" placeholder="你的朋友" maxlength="12" />
+            </label>
+            <label class="inline-field">
+              <span>岁数</span>
+              <input id="st-age" type="text" placeholder="22" maxlength="4" />
+            </label>
+            <label class="inline-field">
+              <span>日期</span>
+              <input id="st-date" type="text" placeholder="2026.12.25" maxlength="14" />
+            </label>
+            <label class="inline-field">
+              <span>主标题</span>
+              <input id="st-headline" type="text" placeholder="JOYEUX ANNIVERSAIRE" maxlength="22" />
+            </label>
+            <label class="inline-field">
+              <span>底座句</span>
+              <input id="st-subline" type="text" placeholder="底座烫金短句" maxlength="26" />
+            </label>
+          </div>
+        </div>
+      </details>
+
+      <!-- Section 3: Friend Photo Customization (moved to top with other customization sections) -->
+      <details id="inspector-photo-section" class="inspector-section">
+        <summary>
+          <span>朋友照片</span>
+          <span class="chev" data-sf="chevronDown" data-sf-size="14"></span>
+        </summary>
+        <div class="inspector-content">
+          <div class="photo-preview-stage">
+            <div id="photo-live-frame" class="photo-live-frame frame-polaroid">
+              <div class="photo-live-viewport">
+                <img id="photo-preview-img" alt="朋友照片预览" hidden />
+                <div id="photo-empty-placeholder" class="photo-empty-state">
+                  <span data-sf="photo" data-sf-size="22"></span>
+                  <div class="empty-title">放置朋友合照</div>
+                  <div class="empty-sub">实时装裱至 3D 相框</div>
+                </div>
+              </div>
+              <div id="photo-live-caption" class="photo-live-caption">WITH YOU · 2026</div>
+            </div>
+
+            <div class="photo-upload-actions">
+              <label for="friend-photo-input" class="lg-subtle-btn" style="cursor:pointer;">
+                <span data-sf="plus" data-sf-size="15"></span>
+                <span id="photo-upload-btn-label">选择朋友照片</span>
+              </label>
+              <input id="friend-photo-input" type="file" accept="image/*" multiple hidden />
+            </div>
+          </div>
+
+          <div class="setting-block">
+            <div class="setting-caption">装裱风格</div>
+            <div id="photo-frame-segmented" class="lg-segmented" role="radiogroup" aria-label="相框装裱风格"></div>
+          </div>
+
+          <div class="grouped-list compact-fields">
+            <label class="inline-field">
+              <span>画面缩放</span>
+              <input id="photo-zoom-slider" class="native-slider" type="range" min="100" max="180" value="100" />
+            </label>
+            <label class="inline-field">
+              <span>上下构图</span>
+              <input id="photo-offset-slider" class="native-slider" type="range" min="-100" max="100" value="0" />
+            </label>
+            <label class="inline-field">
+              <span>照片落款</span>
+              <input id="photo-caption-input" type="text" maxlength="24" placeholder="例如：2026 · 一起看海那天" />
+            </label>
+          </div>
+
+          <div id="photo-strip-block" class="setting-block" hidden>
+            <div class="setting-caption">已选照片（轻点切换主图，最多 3 张）</div>
+            <div id="photo-thumbs-strip" class="photo-thumbs-strip"></div>
+          </div>
+        </div>
+      </details>
+
+      <!-- Section 4: Letter -->
+      <details class="inspector-section">
+        <summary>
+          <span>亲笔信内容</span>
+          <span class="chev" data-sf="chevronDown" data-sf-size="14"></span>
+        </summary>
+        <div class="inspector-content">
+          <div id="letter-presets-row" class="lg-chip-row"></div>
+          <textarea id="st-letter" class="native-textarea" rows="4" placeholder="写给朋友的真诚祝福..."></textarea>
+        </div>
+      </details>
+
+      <!-- Section 4: Streamlined 2 Gift Keepsakes -->
+      <details class="inspector-section">
+        <summary>
+          <span>心意礼券（2 张）</span>
+          <span class="chev" data-sf="chevronDown" data-sf-size="14"></span>
+        </summary>
+        <div id="st-vouchers-editor" class="inspector-content"></div>
+      </details>
+
+      <!-- Section 5: Passcode & Backup -->
+      <details class="inspector-section">
+        <summary>
+          <span>暗号锁与配置备份</span>
+          <span class="chev" data-sf="chevronDown" data-sf-size="14"></span>
+        </summary>
+        <div class="inspector-content">
+          <div class="grouped-list compact-fields">
+            <label class="inline-field">
+              <span>开卡暗号</span>
+              <input id="st-passcode" type="text" placeholder="留空则不加密" maxlength="10" />
+            </label>
+          </div>
+          <div class="two-col-actions">
+            <button id="btn-export-order" class="lg-subtle-btn" type="button">
+              <span data-sf="download" data-sf-size="14"></span>
+              <span>导出配置</span>
+            </button>
+            <label for="st-import-order" class="lg-subtle-btn" style="cursor:pointer;">
+              <span data-sf="upload" data-sf-size="14"></span>
+              <span>导入配置</span>
+            </label>
+            <input id="st-import-order" type="file" accept=".json,application/json" hidden />
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="popover-footer">
+      <button id="btn-copy-delivery-url" class="native-primary-btn" type="button">
+        <span data-sf="link" data-sf-size="15"></span>
+        <span>复制纯净赠送链接</span>
+      </button>
+      <button id="btn-preview-buyer" class="lg-subtle-btn" type="button">
+        <span data-sf="eye" data-sf-size="15"></span>
+        <span>收件人视角预览</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Passcode Ritual Lock Sheet -->
+  <div id="passcode-overlay" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="输入解锁暗号" hidden>
+    <div class="aux-sheet passcode-sheet">
+      <div class="passcode-icon" data-sf="lock" data-sf-size="24"></div>
+      <h2>专属生日卡片</h2>
+      <p id="passcode-hint" class="sheet-desc">输入专属 4 位生日数字解锁</p>
+      <input id="passcode-input" class="passcode-input" type="text" inputmode="numeric" maxlength="10" placeholder="••••" aria-label="输入暗号" />
+      <button id="btn-passcode-unlock" class="native-primary-btn" type="button">解锁开启</button>
+    </div>
+  </div>
+
+  <!-- Calm Editorial Letter Reading Sheet -->
+  <div id="letter-modal-backdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="亲笔信" hidden>
+    <div class="aux-sheet letter-sheet">
+      <div class="sheet-grabber" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h2>亲笔信</h2>
+        <button id="close-letter-modal" class="sheet-close-btn" type="button" aria-label="关闭">
+          <span data-sf="xmark" data-sf-size="15"></span>
+        </button>
+      </div>
+
+      <div class="sheet-body">
+        <article class="letter-article">
+          <div id="letter-to" class="letter-salutation">亲爱的你：</div>
+          <div id="letter-body" class="letter-content"></div>
+          <footer id="letter-from" class="letter-signoff"></footer>
+        </article>
+
+        <div id="memory-photos-grid" class="memory-photos-grid" hidden></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Streamlined 2-Card Gift Keepsake Sheet (Reduced by 2 boxes!) -->
+  <div id="gifts-modal-backdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="心意礼券" hidden>
+    <div class="aux-sheet gifts-sheet">
+      <div class="sheet-grabber" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <div>
+          <h2>心意礼券</h2>
+          <p class="sheet-sub">轻点签收，保留专属于你的兑现印记</p>
+        </div>
+        <button id="close-gifts-modal" class="sheet-close-btn" type="button" aria-label="关闭">
+          <span data-sf="xmark" data-sf-size="15"></span>
+        </button>
+      </div>
+
+      <div class="sheet-body">
+        <div id="vouchers-list" class="grouped-list vouchers-grouped-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1080x1440 Keepsake Image Export Sheet -->
+  <div id="keepsake-modal-backdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="保存留念图片" hidden>
+    <div class="aux-sheet keepsake-sheet">
+      <div class="sheet-grabber" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <div>
+          <h2>留念画卡</h2>
+          <p class="sheet-sub">3:4 高清画质，可保存珍藏或分享给朋友</p>
+        </div>
+        <button id="close-keepsake-modal" class="sheet-close-btn" type="button" aria-label="关闭">
+          <span data-sf="xmark" data-sf-size="15"></span>
+        </button>
+      </div>
+
+      <div class="sheet-body keepsake-body">
+        <img id="poster-preview-img" class="poster-preview-img" alt="立体生日贺卡留念图片" />
+        <a id="poster-download-link" class="native-primary-btn" style="text-decoration:none;">
+          <span data-sf="download" data-sf-size="16"></span>
+          <span>保存高清图片</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quiet Native Toast Pill -->
+  <div id="global-toast" class="global-toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
